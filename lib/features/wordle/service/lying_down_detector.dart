@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 
 class LyingDownDetector {
   // Toggle to enable/disable all debug print statements
-  static bool debugLogging = false;
+  static bool debugLogging = true;
 
   StreamSubscription<GyroscopeEvent>? _subscription;
   Timer? _debounceTimer;

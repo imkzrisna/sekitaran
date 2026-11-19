@@ -15,6 +15,8 @@ import 'package:sekitaran/features/wordle/widget/wordle_keyboard.dart';
 import 'package:sekitaran/features/wordle/wordle_instance.dart';
 import 'package:sekitaran/features/wordle/wordle_status.dart';
 import 'package:sekitaran/features/wordle/wordle_words.dart';
+import 'package:sekitaran/features/wordle/service/lying_down_detector.dart';
+import 'package:sekitaran/features/wordle/widget/lying_down_overlay.dart';
 
 class WordlePage extends StatefulWidget {
   const WordlePage({super.key});
@@ -42,10 +44,34 @@ class _WordlePageState extends State<WordlePage> {
   String? _error;
   bool _showHint = true; // petunjuk aktif atau mati
 
+  // Lying-down detector wiring
+  late final LyingDownDetector _lyingDownDetector;
+  bool _isLyingDown = false;
+  bool _overlayManuallyDismissed = false;
+
   @override
   void initState() {
     super.initState();
     _initGame();
+    _initLyingDownDetector();
+  }
+
+  void _initLyingDownDetector() {
+    _lyingDownDetector = LyingDownDetector(
+      onLyingDownChanged: (lyingDown) {
+        setState(() {
+          _isLyingDown = lyingDown;
+          if (!lyingDown) {
+            _overlayManuallyDismissed = false;
+          }
+        });
+      },
+    );
+    _lyingDownDetector.startListening();
+  }
+
+  void _onLyingDownDismiss() {
+    setState(() => _overlayManuallyDismissed = true);
   }
 
   void _initGame() {
@@ -54,6 +80,12 @@ class _WordlePageState extends State<WordlePage> {
     _instance = WordleInstance().setCorrectWord(chosenWord);
     _lastResult = null;
     _isGameOver = false;
+  }
+
+  @override
+  void dispose() {
+    _lyingDownDetector.dispose();
+    super.dispose();
   }
 
   void _retryGame() {
@@ -144,61 +176,69 @@ class _WordlePageState extends State<WordlePage> {
     return Scaffold(
       backgroundColor: WordleColors.bg,
       body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: LayoutBuilder(
-              builder: (context, c) {
-                // Layar pendek: header dipadatkan, legenda disembunyikan.
-                final compact = c.maxHeight < 700;
-                return Padding(
-                  padding: EdgeInsets.fromLTRB(24, compact ? 4 : 8, 24, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _header(compact),
-                      SizedBox(height: compact ? 6 : 10),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: _subtitleRow(),
-                      ),
-                      if (!compact) ...[
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: _legend(),
-                        ),
-                      ],
-                      SizedBox(height: compact ? 4 : 10),
-                      Expanded(child: _boardArea()),
-                      SizedBox(
-                        height: 22,
-                        child: Center(
-                          child: Text(
-                            _error ?? '',
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              color: Colors.red.shade700,
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: LayoutBuilder(
+                  builder: (context, c) {
+                    // Layar pendek: header dipadatkan, legenda disembunyikan.
+                    final compact = c.maxHeight < 700;
+                    return Padding(
+                      padding: EdgeInsets.fromLTRB(24, compact ? 4 : 8, 24, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _header(compact),
+                          SizedBox(height: compact ? 6 : 10),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: _subtitleRow(),
+                          ),
+                          if (!compact) ...[
+                            const SizedBox(height: 8),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: _legend(),
+                            ),
+                          ],
+                          SizedBox(height: compact ? 4 : 10),
+                          Expanded(child: _boardArea()),
+                          SizedBox(
+                            height: 22,
+                            child: Center(
+                              child: Text(
+                                _error ?? '',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: Colors.red.shade700,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          SizedBox(height: _slotHeight, child: _statusSlot()),
+                          const SizedBox(height: 8),
+                          WordleKeyboard(
+                            onLetter: _onLetter,
+                            onBackspace: _onBackspace,
+                            keyStates: _keyStates(),
+                            enabled: !_isGameOver,
+                            keyHeight: compact ? 44 : 50,
+                          ),
+                        ],
                       ),
-                      SizedBox(height: _slotHeight, child: _statusSlot()),
-                      const SizedBox(height: 8),
-                      WordleKeyboard(
-                        onLetter: _onLetter,
-                        onBackspace: _onBackspace,
-                        keyStates: _keyStates(),
-                        enabled: !_isGameOver,
-                        keyHeight: compact ? 44 : 50,
-                      ),
-                    ],
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
-          ),
+            if (_isLyingDown && !_overlayManuallyDismissed)
+              LyingDownOverlay(onDismiss: _onLyingDownDismiss),
+          ],
         ),
       ),
     );
