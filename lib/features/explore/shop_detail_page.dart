@@ -722,6 +722,64 @@ class _ShopDetailPageState extends State<ShopDetailPage> {
     );
   }
 
+  /// Mengelompokkan barang per kategori; urutan kemunculan dipertahankan.
+  List<Widget> _groupedItems(List<ShopDetailItem> items) {
+    final groups = <String?, List<ShopDetailItem>>{};
+    for (final it in items) {
+      final sec = it.section?.trim();
+      groups
+          .putIfAbsent((sec == null || sec.isEmpty) ? null : sec, () => [])
+          .add(it);
+    }
+    final out = <Widget>[];
+    var first = true;
+    groups.forEach((section, list) {
+      final label = section ?? (first ? null : 'Other');
+      if (label != null) {
+        out.add(
+          Padding(
+            padding: EdgeInsets.only(top: first ? 10 : 22, bottom: 2),
+            child: Row(
+              children: [
+                Container(
+                  width: 3,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: _accent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: GoogleFonts.poppins(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: _green,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      for (var i = 0; i < list.length; i++) {
+        final it = list[i];
+        out.add(
+          _priceRow(
+            it.name,
+            it.price == null ? 'Price not set' : formatRupiah(it.price!),
+            last: i == list.length - 1,
+          ),
+        );
+      }
+      first = false;
+    });
+    return out;
+  }
+
   Widget _itemsSection(ShopDetail d) {
     final isExchange = widget.shop.category == ShopCategory.exchange;
     final isRestaurant = widget.shop.category == ShopCategory.restaurant;
@@ -757,14 +815,7 @@ class _ShopDetailPageState extends State<ShopDetailPage> {
               last: i == d.rates.length - 1,
             )
         else
-          for (var i = 0; i < d.items.length; i++)
-            _priceRow(
-              d.items[i].name,
-              d.items[i].price == null
-                  ? 'Price not set'
-                  : formatRupiah(d.items[i].price!),
-              last: i == d.items.length - 1,
-            ),
+          ..._groupedItems(d.items),
       ],
     );
   }

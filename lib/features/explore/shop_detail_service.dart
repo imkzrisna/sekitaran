@@ -9,9 +9,10 @@ class ShopDetailFailure implements Exception {
 }
 
 class ShopDetailItem {
-  const ShopDetailItem({required this.name, this.price});
+  const ShopDetailItem({required this.name, this.price, this.section});
   final String name;
   final num? price;
+  final String? section;
 }
 
 class ShopDetailRate {
@@ -113,8 +114,14 @@ class ShopDetailService {
     return v is num ? v : num.tryParse('$v');
   }
 
-  ShopDetailItem _item(Map<String, dynamic> m) =>
-      ShopDetailItem(name: '${m['name'] ?? ''}', price: _numOrNull(m['price']));
+  ShopDetailItem _item(Map<String, dynamic> m) => ShopDetailItem(
+    name: '${m['name'] ?? ''}',
+    price: _numOrNull(m['price']),
+    section:
+        m['section'] is String && (m['section'] as String).trim().isNotEmpty
+        ? (m['section'] as String).trim()
+        : null,
+  );
 
   ShopDetailRate _rate(Map<String, dynamic> m) => ShopDetailRate(
     currencyCode: '${m['currency_code'] ?? '-'}',
