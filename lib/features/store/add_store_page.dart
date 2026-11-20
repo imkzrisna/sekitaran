@@ -11,6 +11,7 @@ import 'package:sekitaran/features/store/edit_store_page.dart';
 import 'package:sekitaran/features/store/maps_link_parser.dart';
 import 'package:sekitaran/features/store/plus_code.dart';
 import 'package:sekitaran/features/store/store_service.dart';
+import 'package:sekitaran/features/store/menu_sections_editor.dart';
 
 enum StoreCategory {
   restaurant('Local Restaurant', Icons.restaurant_outlined),
@@ -120,6 +121,11 @@ class _AddStorePageState extends State<AddStorePage> {
     StoreCategory.grocery: [_ItemEntry()],
   };
   final List<_RateEntry> _rates = [_RateEntry()];
+  // Kategori menu/produk per jenis toko (restoran dan sembako)
+  final Map<StoreCategory, MenuSectionsController> _sections = {
+    StoreCategory.restaurant: MenuSectionsController(),
+    StoreCategory.grocery: MenuSectionsController(),
+  };
 
   @override
   void dispose() {
@@ -127,6 +133,9 @@ class _AddStorePageState extends State<AddStorePage> {
     _latitude.dispose();
     _longitude.dispose();
     _mapsLink.dispose();
+    for (final c in _sections.values) {
+      c.dispose();
+    }
     for (final list in _items.values) {
       for (final e in list) {
         e.dispose();
@@ -233,15 +242,7 @@ class _AddStorePageState extends State<AddStorePage> {
         return;
       }
     } else {
-      for (final e in _items[c]!) {
-        final name = e.name.text.trim();
-        if (name.isEmpty) continue;
-        items.add({
-          'name': name,
-          'kind': 'product',
-          'price': _digits(e.price.text),
-        });
-      }
+      items.addAll(_sections[c]!.toPayload());
       if (items.isEmpty) {
         _snack(
           c == StoreCategory.restaurant
@@ -1274,62 +1275,6 @@ class _AddStorePageState extends State<AddStorePage> {
     );
   }
 
-  Widget _itemCard(StoreCategory c, int i) {
-    final noun = c == StoreCategory.restaurant ? 'Menu' : 'Product';
-    final lower = noun.toLowerCase();
-    final e = _items[c]![i];
-    final group = [e.name, e.price];
-    return _entryCard(
-      key: ObjectKey(e),
-      number: i + 1,
-      title: '$noun ${i + 1}',
-      canRemove: _entryCount > 1,
-      onRemove: () => _removeAt(i),
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _fieldLabel('$noun name', top: 2),
-                  _field(
-                    controller: e.name,
-                    hint: 'e.g. $lower name',
-                    dense: true,
-                    validator: (v) =>
-                        _requiredIfAny(v, group, 'Enter the $lower name'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _fieldLabel('Price (IDR)', top: 2),
-                  _field(
-                    controller: e.price,
-                    hint: '0',
-                    dense: true,
-                    keyboardType: TextInputType.number,
-                    formatters: [ThousandsSeparatorFormatter()],
-                    validator: (v) =>
-                        _requiredIfAny(v, group, 'Enter the price'),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
   Widget _rateCard(int i) {
     final r = _rates[i];
     final all = [r.currency, r.priceIn, r.priceRupiah, r.fee];
@@ -1442,13 +1387,18 @@ class _AddStorePageState extends State<AddStorePage> {
       step: 'Step 3 of 3',
       caption: isExchange
           ? 'Add the currencies you exchange. Empty entries are ignored.'
-          : 'Add what you sell. Empty entries are ignored.',
+          : 'Group what you sell into categories, like Main Dishes or Drinks. Empty rows are ignored.',
       children: [
         if (isExchange)
           for (var i = 0; i < _rates.length; i++) _rateCard(i)
         else
-          for (var i = 0; i < _items[c]!.length; i++) _itemCard(c, i),
-        _addButton(addLabel, _entryCount < _maxEntries ? _addEntry : null),
+          MenuSectionsEditor(
+            controller: _sections[c]!,
+            priceFormatters: [ThousandsSeparatorFormatter()],
+            isRestaurant: c == StoreCategory.restaurant,
+          ),
+        if (isExchange)
+          _addButton(addLabel, _entryCount < _maxEntries ? _addEntry : null),
       ],
     );
   }
