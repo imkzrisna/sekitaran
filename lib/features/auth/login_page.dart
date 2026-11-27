@@ -443,7 +443,7 @@ class _LoginPageState extends State<LoginPage> {
                       obscureText: _hidePass,
                       style: GoogleFonts.poppins(fontSize: 15, color: _label),
                       decoration: _decoration(
-                        'Enter your password',
+                        'Enter your passwor',
                         suffix: IconButton(
                           icon: Icon(
                             _hidePass

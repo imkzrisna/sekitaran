@@ -55,7 +55,8 @@ class AuthService {
       );
     } on AuthException catch (e) {
       throw AuthFailure(_mapSignUpError(e));
-    } catch (_) {
+    } catch (e) {
+      print("network failure: $e");
       throw const AuthFailure(
         'Terjadi kesalahan. Periksa koneksi internet lalu coba lagi.',
       );
