@@ -61,14 +61,13 @@ class RadialNavMenu extends StatefulWidget {
          ),
        ];
 
-  /// Menu Regular User: Profile, Home, Explore, Currency, blockchain.
+  /// Menu Regular User: Profile, Home, Chat, Currency.
   RadialNavMenu.regular({
     super.key,
     VoidCallback? onProfile,
     VoidCallback? onHome,
     VoidCallback? onChat,
     VoidCallback? onCurrency,
-    VoidCallback? onBlockChain,
     this.current,
   }) : entries = [
          RadialNavEntry(

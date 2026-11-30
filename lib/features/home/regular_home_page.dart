@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sekitaran/features/blockchain/pages/blockchain_dashboard_page.dart';
 import 'package:sekitaran/features/home/user_radial_menu.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -9,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sekitaran/core/indonesia_geo.dart';
-import 'package:sekitaran/features/assistant/business_assistant_page.dart';
 import 'package:sekitaran/features/explore/explore_service.dart';
 import 'package:sekitaran/features/explore/map_utils.dart';
 import 'package:sekitaran/features/explore/shop_detail_page.dart';
@@ -104,16 +102,6 @@ class _RegularHomePageState extends State<RegularHomePage>
       setState(() {});
       _checkUpdates();
     }
-  }
-
-  void _openBusinessAssistant() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const BusinessAssistantPage()));
-  }
-
-  void _openBlockChain() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => BlockchainDashboardPage()));
   }
 
   @override
@@ -703,42 +691,6 @@ class _RegularHomePageState extends State<RegularHomePage>
                       const SizedBox(height: 16),
                       _subtitle(),
                       const SizedBox(height: 14),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: _openBusinessAssistant,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _green,
-                            side: const BorderSide(color: _accent),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          icon: const Icon(Icons.auto_awesome_outlined),
-                          label: Text(
-                            'Ask AI about local businesses',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: _openBlockChain,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _green,
-                            side: const BorderSide(color: _accent),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          icon: const Icon(Icons.account_tree),
-                          label: Text(
-                            'Tambang dan transfer KTS',
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
                       _heading('Local Time', Icons.schedule),
                       const SizedBox(height: 14),
                       _ZoneClocks(
