@@ -50,3 +50,6 @@ env.json
 
 run-with-env.sh
 docs/
+
+test_hive_data/
+test_hive_persistence_data/
