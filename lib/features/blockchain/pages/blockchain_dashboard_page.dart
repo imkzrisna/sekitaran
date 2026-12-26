@@ -9,7 +9,6 @@ import 'package:sekitaran/features/blockchain/infrastructure/supabase_wallet_gat
 import 'package:sekitaran/features/auth/login_page.dart';
 import 'package:sekitaran/features/blockchain/pages/create_transaction_page.dart';
 import 'package:sekitaran/features/blockchain/pages/mining_page.dart';
-import 'package:sekitaran/features/blockchain/pages/register_wallet_page.dart';
 import 'package:sekitaran/features/global_chat/adapter/session_manager/supabase_session_manager.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
