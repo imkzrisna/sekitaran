@@ -75,6 +75,7 @@ class SupabaseChatGateway implements ChatGatewayInterface {
         final avatarUrl = row["avatar_url"] as String? ?? "";
 
         return Message(messageText, username)
+            .withId(row["id"].toString())
             .withAvatarUrl(avatarUrl)
             .withCreatedAt(
               DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal(),
@@ -112,7 +113,7 @@ class SupabaseChatGateway implements ChatGatewayInterface {
     return Message(
       row["message"],
       row["username"],
-    ).withAvatarUrl(row["avatar_url"]);
+    ).withAvatarUrl(row["avatar_url"] ?? "");
   }
 
   @override
