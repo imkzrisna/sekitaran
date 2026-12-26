@@ -175,24 +175,29 @@ class AuthService {
   }) async {
     try {
       var email = identifier.trim();
-      if (!email.contains('@')) {
-        final res = await _client.rpc(
-          'get_login_email',
-          params: {'p_username': email},
-        );
-        if (res is! String || res.isEmpty) {
-          // Pesan sama dengan password salah, agar username tidak bisa ditebak.
-          throw const AuthFailure('Username atau password salah.');
-        }
-        email = res;
-      }
-
       final hashedPassword = sha256.convert(utf8.encode(password)).toString();
 
-      await _client.auth.signInWithPassword(
-        email: email,
-        password: hashedPassword,
-      );
+      if (email.contains('@')) {
+        await _client.auth.signInWithPassword(
+          email: email,
+          password: hashedPassword,
+        );
+      } else {
+        // Email dicari di server, tidak pernah dikirim sebelum password benar.
+        try {
+          final res = await _client.functions.invoke(
+            'login',
+            body: {'username': email, 'password': hashedPassword},
+          );
+          await _client.auth.setSession(res.data['refresh_token'] as String);
+        } on FunctionException catch (e) {
+          final details = e.details;
+          final code = details is Map ? details['code'] as String? : null;
+          throw AuthFailure(
+            _mapSignInError(AuthException('Coba lagi.', code: code)),
+          );
+        }
+      }
     } on AuthFailure {
       rethrow;
     } on AuthRetryableFetchException {
