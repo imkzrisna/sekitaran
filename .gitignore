@@ -51,3 +51,8 @@ env.json
 .env
 run-with-env.sh
 docs/
+
+# Supabase CLI & sisa test
+supabase/.temp/
+test_hive_data/
+test_hive_persistence_data/
